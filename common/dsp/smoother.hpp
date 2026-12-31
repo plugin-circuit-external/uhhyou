@@ -144,14 +144,18 @@ public:
     target = value;
   }
 
-  void push(Sample newTarget) { target = newTarget; }
+  void push(Sample newTarget)
+  {
+    target = newTarget;
+    value = flushDenormal(value); // Once a block is enough here, `process` runs for each sample.
+  }
 
   // Intended to be used after `push`.
   void catchUp() { value = target; }
 
   Sample process()
   {
-    return value = flushDenormal(value + SmootherCommon<Sample>::kp * (target - value));
+    return value += SmootherCommon<Sample>::kp * (target - value);
   }
 };
 
