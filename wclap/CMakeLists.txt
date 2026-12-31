@@ -11,8 +11,8 @@ set(CIRCUIT_FORGE_BUNDLE "latticereverb" CACHE STRING "Which plugin")
 include("${CIRCUIT_FORGE}/cmake/circuit-forge-vst3.cmake")
 
 # Folder, size of the editor and features of each
-set(LatticeReverb SIZE 1010 560 FEATURES stereo)
-set(EnvelopedSine SIZE 1010 800 FEATURES synthesizer stereo)
+set(LatticeReverb SIZE 750 570 FEATURES stereo)
+set(EnvelopedSine SIZE 914 780 FEATURES synthesizer stereo)
 set(NAME "")
 foreach(candidate LatticeReverb EnvelopedSine)
     string(TOLOWER "${candidate}" lower)

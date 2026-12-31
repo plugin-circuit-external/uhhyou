@@ -9,6 +9,7 @@ homepage = "https://ryukau.github.io/VSTPlugins/"
 title = "LatticeReverb"
 description = "Reverb of 16 allpass filters inside one another for each channel"
 
+# A list of components of its own replaces the common one at the end
 [bundle.envelopedsine]
 title = "EnvelopedSine"
 description = "Synthesizer with 64 sine waves for each note, each with its own envelope and saturation"
@@ -20,6 +21,45 @@ url = "https://github.com/juce-framework/JUCE"
 copyright = ["Copyright (c) 2017 - ROLI Ltd."]
 paths = ["lib/juce_FastMathApproximations.h"]
 notice = ["lib/juce_FastMathApproximations.h"]
+
+[[bundle.envelopedsine.component]]
+name = "Tinos Bold Italic"
+kind = "font"
+license = "Apache-2.0"
+url = "https://fonts.google.com/specimen/Tinos"
+copyright = ["Digitized data copyright (c) 2010-2012 Google Corporation"]
+paths = ["common/resource/Fonts/Tinos-BoldItalic.ttf"]
+notice = ["common/resource/Fonts/LICENSE.txt"]
+
+[[bundle.envelopedsine.component]]
+name = "JSON for Modern C++"
+license = "MIT"
+url = "https://github.com/nlohmann/json"
+paths = ["lib/json.hpp"]
+notice = ["lib/json.hpp"]
+
+[[bundle.envelopedsine.component]]
+name = "ghc::filesystem"
+license = "MIT"
+url = "https://github.com/gulrak/filesystem"
+paths = ["lib/ghc"]
+notice = ["lib/ghc/fs_std.hpp"]
+
+[[bundle.envelopedsine.component]]
+name = "ScopedNoDenormals of JUCE 7"
+license = "ISC"
+url = "https://github.com/juce-framework/JUCE"
+paths = ["lib/juce_ScopedNoDenormal.hpp"]
+notice = ["lib/juce_ScopedNoDenormal.hpp"]
+note = "changed by Takamitsu Endo"
+
+[[bundle.envelopedsine.component]]
+name = "RunLoop of VSTGUI"
+license = "BSD-3-Clause"
+url = "https://github.com/steinbergmedia/vstgui"
+paths = ["common/gui/x11runloop.hpp"]
+notice = ["common/gui/x11runloop.hpp"]
+note = "changed by Takamitsu Endo, only used on Linux"
 
 [upstream]
 repository = "https://github.com/ryukau/VSTPlugins"
