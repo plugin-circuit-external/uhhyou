@@ -175,8 +175,10 @@ void DSPCore::process(
     const auto cross = interpStereoCross.process();
     const auto delayOut0 = delayOut[0];
     const auto delayOut1 = delayOut[1];
-    delayOut[0] = delay[0].process(in0[i] + cross * delayOut1, sampleRate);
-    delayOut[1] = delay[1].process(in1[i] + cross * delayOut0, sampleRate);
+    delayOut[0]
+      = flushRunaway(delay[0].process(in0[i] + cross * delayOut1, sampleRate));
+    delayOut[1]
+      = flushRunaway(delay[1].process(in1[i] + cross * delayOut0, sampleRate));
     const auto mid = delayOut[0] + delayOut[1];
     const auto side = delayOut[0] - delayOut[1];
 

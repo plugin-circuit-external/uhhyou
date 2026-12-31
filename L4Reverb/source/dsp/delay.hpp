@@ -41,7 +41,7 @@ public:
 
   Sample process(Sample input, Sample sampleRate, Sample seconds)
   {
-    input = flushDenormal(input);
+    input = flushRunaway(input);
 
     // Set delay time.
     Sample timeInSample
@@ -138,7 +138,7 @@ public:
       auto apOut = allpass[idx].process(
         out, sampleRate, seconds[idx].process(), innerFeed[idx].process());
       out = buffer[idx] + outerFeed[idx].getValue() * in[idx];
-      buffer[idx] = apOut;
+      buffer[idx] = flushRunaway(apOut);
     }
 
     return out;
@@ -176,7 +176,7 @@ public:
       for (size_t idx = nest - 1; idx != size_t(-1); --idx) {                            \
         auto apOut = allpass[idx].process(out, sampleRate);                              \
         out = buffer[idx] + feed[idx].getValue() * in[idx];                              \
-        buffer[idx] = apOut;                                                             \
+        buffer[idx] = flushRunaway(apOut);                                               \
       }                                                                                  \
                                                                                          \
       return out;                                                                        \
