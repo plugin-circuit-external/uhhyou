@@ -1,0 +1,19 @@
+title = "Uhhyou Plugins"
+description = "Reverbs and synthesizers"
+authors = ["Takamitsu Endo"]
+license = "GPL-3.0-only"
+version = "0.71.0"
+homepage = "https://ryukau.github.io/VSTPlugins/"
+
+[bundle.latticereverb]
+title = "LatticeReverb"
+description = "Reverb of 16 allpass filters inside one another for each channel"
+
+[bundle.envelopedsine]
+title = "EnvelopedSine"
+description = "Synthesizer with 64 sine waves for each note, each with its own envelope and saturation"
+
+[upstream]
+repository = "https://github.com/ryukau/VSTPlugins"
+commit = "1de53ed65ba217cd5691baccb4435811be020f83"
+changes = "Built for WebAssembly with version 3.8.0 of the VST 3 SDK, with the editor as a separate web module. Denormal numbers become 0 where values decay. A state with numbers that aren't finite is refused. EnvelopedSine makes no allocations when a note starts, and a lower sample rate no longer lets it read past its buffer for stolen voices."

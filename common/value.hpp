@@ -12,6 +12,7 @@
 
 #include "dsp/scale.hpp"
 
+#include <cmath>
 #include <string>
 
 namespace Steinberg {
@@ -202,6 +203,7 @@ template<typename Scale> struct DoubleValue : public ValueInterface {
   {
     double normalized;
     if (!streamer.readDouble(normalized)) return kResultFalse;
+    if (!std::isfinite(normalized)) return kResultFalse;
     setFromNormalized(normalized);
     return kResultOk;
   }

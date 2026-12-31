@@ -194,7 +194,12 @@ template<typename Sample> std::array<Sample, 2> NOTE_NAME<Sample>::process()
   return frame;
 }
 
-DSPCORE_NAME::DSPCORE_NAME() { midiNotes.reserve(128); }
+DSPCORE_NAME::DSPCORE_NAME()
+{
+  midiNotes.reserve(1024);
+  voiceIndices.reserve(maxVoice);
+  noteIndices.reserve(maxVoice);
+}
 
 void DSPCORE_NAME::setup(double sampleRate)
 {
@@ -210,7 +215,10 @@ void DSPCORE_NAME::setup(double sampleRate)
   for (auto &note : notes) note.setup(this->sampleRate);
 
   // 2 msec + 1 sample transition time.
-  transitionBuffer.resize(1 + size_t(this->sampleRate * 0.005), {0.0f, 0.0f});
+  transitionBuffer.assign(1 + size_t(this->sampleRate * 0.005), {0.0f, 0.0f});
+  isTransitioning = false;
+  trIndex = 0; // The buffer may be shorter than before.
+  trStop = 0;
 
   for (auto &note : notes) note.rest();
 
@@ -320,10 +328,11 @@ void DSPCORE_NAME::noteOn(int32_t identifier, int16_t pitch, float tuning, float
 
   size_t nUnison = param.value[ParameterID::unison]->getInt() ? 2 : 1;
 
-  std::vector<size_t> indices(nVoice);
+  auto &indices = voiceIndices; // Allocated in constructor.
+  indices.resize(nVoice);
   std::iota(indices.begin(), indices.end(), 0);
 
-  std::vector<size_t> noteIndices;
+  noteIndices.resize(0);
 
   size_t index = 0;
   while (index < indices.size() && noteIndices.size() < nUnison) {

@@ -41,6 +41,8 @@ public:
 
   Sample process(Sample input, Sample sampleRate, Sample seconds)
   {
+    input = flushDenormal(input);
+
     // Set delay time.
     Sample timeInSample
       = std::clamp<Sample>(Sample(2) * sampleRate * seconds, Sample(0), Sample(size));

@@ -8,6 +8,7 @@
 
 #include <array>
 #include <cmath>
+#include <limits>
 
 namespace SomeDSP {
 
@@ -138,6 +139,7 @@ struct alignas(64) ThiranAllpass2x16 {
     y2 = y1;
     y1 = y0;
     y0 = a2 * x0 + a1 * x1 + x2 - a1 * y1 - a2 * y2;
+    y0 = select(abs(y0) < std::numeric_limits<float>::min(), 0.0f, y0); // Denormal.
 
     return y0.extract(index);
   }

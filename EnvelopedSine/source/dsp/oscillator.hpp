@@ -10,6 +10,7 @@
 #include "../../../lib/vcl/vectormath_trig.h"
 
 #include <array>
+#include <limits>
 
 namespace SomeDSP {
 
@@ -107,6 +108,9 @@ template<size_t size> struct alignas(64) QuadOscExpAD {
       // Gain envelope.
       valueA[i] *= alphaA[i];
       valueD[i] *= alphaD[i];
+      // Never negative. Below this is denormal.
+      valueA[i] = select(valueA[i] < std::numeric_limits<float>::min(), 0.0f, valueA[i]);
+      valueD[i] = select(valueD[i] < std::numeric_limits<float>::min(), 0.0f, valueD[i]);
 
       decayGain += horizontal_add(valueD[i]);
 

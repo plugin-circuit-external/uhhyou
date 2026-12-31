@@ -155,6 +155,8 @@ transitionBuffer is used to store a release of a note to reduce pop noise.
     size_t nVoice = 32;                                                                  \
     std::array<Note_##INSTRSET<float>, maxVoice> notes;                                  \
     float lastNoteFreq = 1.0f;                                                           \
+    std::vector<size_t> voiceIndices;                                                    \
+    std::vector<size_t> noteIndices;                                                     \
                                                                                          \
     LinearSmoother<float> interpMasterGain;                                              \
     LinearSmoother<float> interpPhaserMix;                                               \

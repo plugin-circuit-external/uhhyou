@@ -12,6 +12,15 @@
 
 namespace SomeDSP {
 
+/**
+Does what `ScopedNoDenormals` does, for values that decay in a feedback loop. It's for
+targets where denormal numbers can't be turned off, like WebAssembly.
+*/
+template<typename Sample> inline Sample flushDenormal(Sample value)
+{
+  return std::fabs(value) < std::numeric_limits<Sample>::min() ? Sample(0) : value;
+}
+
 // Exponential moving average filter.
 template<typename Sample> class EMAFilter {
 public:
@@ -46,8 +55,11 @@ public:
 
   void setP(Sample p) { kp = std::clamp<Sample>(p, Sample(0), Sample(1)); };
   void reset(Sample value = 0) { this->value = value; }
-  Sample process(Sample input) { return value += kp * (input - value); }
-  Sample processKp(Sample input, Sample k) { return value += k * (input - value); }
+  Sample process(Sample input) { return processKp(input, kp); }
+  Sample processKp(Sample input, Sample k)
+  {
+    return value = flushDenormal(value + k * (input - value));
+  }
 };
 
 template<typename Sample> class DoubleEMAFilter {
@@ -137,7 +149,10 @@ public:
   // Intended to be used after `push`.
   void catchUp() { value = target; }
 
-  Sample process() { return value += SmootherCommon<Sample>::kp * (target - value); }
+  Sample process()
+  {
+    return value = flushDenormal(value + SmootherCommon<Sample>::kp * (target - value));
+  }
 };
 
 template<typename Sample> class ExpSmootherLocal {

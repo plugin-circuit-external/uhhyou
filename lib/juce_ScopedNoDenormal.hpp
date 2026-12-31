@@ -40,7 +40,7 @@ Below is list of original JUCE 7 source files.
 #if defined(_M_ARM) || defined(_M_ARM64) || defined(__arm__) || defined(__arm64__)       \
   || defined(__aarch64__)
   #define ARM_CPU 1
-#else
+#elif !defined(__wasm__) // WebAssembly has no such register, see `flushDenormal`.
   #define INTEL_CPU 1
 #endif
 
