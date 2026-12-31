@@ -179,10 +179,12 @@ void DSPCore::process(
 
 void DSPCore::noteOn(NoteInfo &info)
 {
+  if (noteStack.size() >= noteStack.capacity()) return; // It would allocate.
+
   notePitchMultiplier = calcNotePitch(info.pitch);
   updateDelayTime();
 
-  if (noteStack.size() < noteStack.capacity()) noteStack.push_back(info);
+  noteStack.push_back(info);
 }
 
 void DSPCore::noteOff(int_fast32_t noteId)

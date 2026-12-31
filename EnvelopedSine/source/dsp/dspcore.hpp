@@ -4,6 +4,7 @@
 #pragma once
 
 #include "../../../common/dsp/constants.hpp"
+#include "../../../common/dsp/notequeue.hpp"
 #include "../../../common/dsp/smoother.hpp"
 #include "../parameter.hpp"
 #include "noise.hpp"
@@ -127,7 +128,7 @@ transitionBuffer is used to store a release of a note to reduce pop noise.
       note.pitch = pitch;                                                                \
       note.tuning = tuning;                                                              \
       note.velocity = velocity;                                                          \
-      midiNotes.push_back(note);                                                         \
+      pushNoteEvent(midiNotes, note, [&](auto id) { noteOff(id); });                     \
     }                                                                                    \
                                                                                          \
     void processMidiNote(uint32_t frame) override                                        \

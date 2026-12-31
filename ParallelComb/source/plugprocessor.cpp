@@ -115,9 +115,10 @@ tresult PLUGIN_API PlugProcessor::process(Vst::ProcessData &data)
   if (data.outputs[0].numChannels < 2) return kResultOk;
   if (data.symbolicSampleSize == Vst::kSample64) return kResultOk;
 
-  if (data.inputEvents != nullptr) handleEvent(data);
-
+  // `reset` ends all notes when bypassing starts, and later ones would only pile up.
   auto isBypassing = dsp.param.value[ParameterID::bypass]->getInt();
+  if (data.inputEvents != nullptr && !isBypassing) handleEvent(data);
+
   if (isBypassing) {
     if (!wasBypassing) dsp.reset();
     processBypass(data);

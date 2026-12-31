@@ -179,6 +179,8 @@ template<typename T> inline T calcNotePitch(T note)
 
 void DSPCore::noteOn(NoteInfo &info)
 {
+  if (noteStack.size() >= noteStack.capacity()) return; // It would allocate.
+
   notePitchMultiplier = calcNotePitch(info.pitch);
   updateDelayTime();
 

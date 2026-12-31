@@ -4,6 +4,7 @@
 #pragma once
 
 #include "../../../common/dsp/constants.hpp"
+#include "../../../common/dsp/notequeue.hpp"
 #include "../../../common/dsp/lfo.hpp"
 #include "../../../common/dsp/multirate.hpp"
 #include "../../../common/dsp/smoother.hpp"
@@ -60,7 +61,7 @@ public:
     note.id = noteId;
     note.pitch = pitch + tuning;
     note.velocity = velocity;
-    if (midiNotes.size() < midiNotes.capacity()) midiNotes.push_back(note);
+    pushNoteEvent(midiNotes, note, [&](auto id) { noteOff(id); });
   }
 
   void processMidiNote(size_t frame)
