@@ -1,5 +1,5 @@
 title = "Uhhyou Plugins"
-description = "Reverbs and synthesizers"
+description = "Reverbs, delays, phasers, modulation effects and a synthesizer"
 authors = ["Takamitsu Endo"]
 license = "GPL-3.0-only"
 version = "0.71.0"
@@ -8,6 +8,162 @@ homepage = "https://ryukau.github.io/VSTPlugins/"
 [bundle.latticereverb]
 title = "LatticeReverb"
 description = "Reverb of 16 allpass filters inside one another for each channel"
+
+[bundle.accumulativeringmod]
+title = "AccumulativeRingMod"
+description = "Ring modulator whose phase moves on with the level of the input, with a side chain"
+
+[bundle.combdistortion]
+title = "CombDistortion"
+description = "Distortion by a comb filter that modulates its own delay time"
+
+[bundle.feedbackphaser]
+title = "FeedbackPhaser"
+description = "Phaser modulated by its own feedback instead of an LFO, closer to a distortion"
+
+[bundle.fdn64reverb]
+title = "FDN64Reverb"
+description = "Reverb with a feedback delay network of 64 delays for each channel"
+
+[[bundle.fdn64reverb.component]]
+name = "ortho_group and special_ortho_group of SciPy"
+license = "BSD-3-Clause"
+url = "https://github.com/scipy/scipy"
+copyright = ["Copyright (c) 2001-2002 Enthought, Inc.  2003-2019, SciPy Developers."]
+paths = ["FDN64Reverb/source/dsp/fdnreverb.hpp"]
+notice = ["wclap/licenses/scipy.txt"]
+note = "translated to C++ by Takamitsu Endo"
+
+[[bundle.fdn64reverb.component]]
+name = "Tinos Bold Italic"
+kind = "font"
+license = "Apache-2.0"
+url = "https://fonts.google.com/specimen/Tinos"
+copyright = ["Digitized data copyright (c) 2010-2012 Google Corporation"]
+paths = ["common/resource/Fonts/Tinos-BoldItalic.ttf"]
+notice = ["common/resource/Fonts/LICENSE.txt"]
+
+[[bundle.fdn64reverb.component]]
+name = "JSON for Modern C++"
+license = "MIT"
+url = "https://github.com/nlohmann/json"
+paths = ["lib/json.hpp"]
+notice = ["lib/json.hpp"]
+
+[[bundle.fdn64reverb.component]]
+name = "ghc::filesystem"
+license = "MIT"
+url = "https://github.com/gulrak/filesystem"
+paths = ["lib/ghc"]
+notice = ["lib/ghc/fs_std.hpp"]
+
+[[bundle.fdn64reverb.component]]
+name = "ScopedNoDenormals of JUCE 7"
+license = "ISC"
+url = "https://github.com/juce-framework/JUCE"
+paths = ["lib/juce_ScopedNoDenormal.hpp"]
+notice = ["lib/juce_ScopedNoDenormal.hpp"]
+note = "changed by Takamitsu Endo"
+
+[[bundle.fdn64reverb.component]]
+name = "RunLoop of VSTGUI"
+license = "BSD-3-Clause"
+url = "https://github.com/steinbergmedia/vstgui"
+paths = ["common/gui/x11runloop.hpp"]
+notice = ["common/gui/x11runloop.hpp"]
+note = "changed by Takamitsu Endo, only used on Linux"
+
+[bundle.l3reverb]
+title = "L3Reverb"
+description = "Reverb of 135 allpass filters inside one another for each channel, in four levels"
+
+[bundle.l4reverb]
+title = "L4Reverb"
+description = "Reverb of 256 allpass filters inside one another for each channel, in four levels"
+
+[bundle.longphaser]
+title = "LongPhaser"
+description = "Phaser of allpass filters with long delays, between a delay and a phaser"
+
+[bundle.matrixshifter]
+title = "MatrixShifter"
+description = "Frequency shifters in series and in parallel, each with a delay"
+
+[[bundle.matrixshifter.component]]
+name = "State variable filter of the Faust libraries"
+license = "LicenseRef-STK-4.3"
+url = "https://github.com/grame-cncm/faustlibraries"
+copyright = ["Copyright (C) 2020 Oleg Nesterov"]
+paths = ["MatrixShifter/source/dsp/shifter.hpp"]
+notice = ["wclap/licenses/faust-svf.txt"]
+note = "translated to C++ by Takamitsu Endo"
+
+[[bundle.matrixshifter.component]]
+name = "Tinos Bold Italic"
+kind = "font"
+license = "Apache-2.0"
+url = "https://fonts.google.com/specimen/Tinos"
+copyright = ["Digitized data copyright (c) 2010-2012 Google Corporation"]
+paths = ["common/resource/Fonts/Tinos-BoldItalic.ttf"]
+notice = ["common/resource/Fonts/LICENSE.txt"]
+
+[[bundle.matrixshifter.component]]
+name = "JSON for Modern C++"
+license = "MIT"
+url = "https://github.com/nlohmann/json"
+paths = ["lib/json.hpp"]
+notice = ["lib/json.hpp"]
+
+[[bundle.matrixshifter.component]]
+name = "ghc::filesystem"
+license = "MIT"
+url = "https://github.com/gulrak/filesystem"
+paths = ["lib/ghc"]
+notice = ["lib/ghc/fs_std.hpp"]
+
+[[bundle.matrixshifter.component]]
+name = "ScopedNoDenormals of JUCE 7"
+license = "ISC"
+url = "https://github.com/juce-framework/JUCE"
+paths = ["lib/juce_ScopedNoDenormal.hpp"]
+notice = ["lib/juce_ScopedNoDenormal.hpp"]
+note = "changed by Takamitsu Endo"
+
+[[bundle.matrixshifter.component]]
+name = "RunLoop of VSTGUI"
+license = "BSD-3-Clause"
+url = "https://github.com/steinbergmedia/vstgui"
+paths = ["common/gui/x11runloop.hpp"]
+notice = ["common/gui/x11runloop.hpp"]
+note = "changed by Takamitsu Endo, only used on Linux"
+
+[bundle.narrowingdelay]
+title = "NarrowingDelay"
+description = "Delay with a pitch shifter and a frequency shifter in the feedback, which narrow or widen the spectrum"
+
+[bundle.ordinaryphaser]
+title = "OrdinaryPhaser"
+description = "Phaser with a delay in the feedback"
+
+[bundle.parallelcomb]
+title = "ParallelComb"
+description = "Comb filter with four delay times and a limiter in the feedback"
+
+[bundle.paralleldetune]
+title = "ParallelDetune"
+description = "Detune effect of eight pitch shifters in parallel"
+
+[bundle.pitchshiftdelay]
+title = "PitchShiftDelay"
+description = "Pitch shifter and delay with 16 times oversampling"
+
+[bundle.sevendelay]
+title = "SevenDelay"
+description = "Stereo delay with interpolation of the 7th order and 7 times oversampling"
+
+[bundle.ultrasonicringmod]
+title = "UltrasonicRingMod"
+description = "Ring modulator up to 1 MHz with 64 times oversampling"
 
 # A list of components of its own replaces the common one at the end
 [bundle.envelopedsine]
@@ -64,7 +220,7 @@ note = "changed by Takamitsu Endo, only used on Linux"
 [upstream]
 repository = "https://github.com/ryukau/VSTPlugins"
 commit = "1de53ed65ba217cd5691baccb4435811be020f83"
-changes = "Built for WebAssembly with version 3.8.0 of the VST 3 SDK, with the editor as a separate web module. Denormal numbers become 0 where values decay. A state with numbers that aren't finite is refused. EnvelopedSine makes no allocations when a note starts, and a lower sample rate no longer lets it read past its buffer for stolen voices."
+changes = "Built for WebAssembly with version 3.8.0 of the VST 3 SDK, with the editor as a separate web module. Denormal numbers become 0 where values decay. A state with numbers that aren't finite is refused. No memory is allocated on the audio thread, and changed sample rates no longer lead past the end of buffers."
 
 [[component]]
 name = "Tinos Bold Italic"

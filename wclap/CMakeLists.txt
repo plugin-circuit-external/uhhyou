@@ -11,13 +11,32 @@ set(CIRCUIT_FORGE_BUNDLE "latticereverb" CACHE STRING "Which plugin")
 include("${CIRCUIT_FORGE}/cmake/circuit-forge-vst3.cmake")
 
 # Folder, size of the editor and features of each
-set(LatticeReverb SIZE 750 570 FEATURES stereo)
-set(EnvelopedSine SIZE 914 780 FEATURES synthesizer stereo)
+set(PLUGINS
+    "AccumulativeRingMod SIZE 590 480 FEATURES stereo"
+    "CombDistortion SIZE 390 390 FEATURES distortion stereo"
+    "EnvelopedSine SIZE 914 780 FEATURES synthesizer stereo"
+    "FDN64Reverb SIZE 700 530 FEATURES reverb stereo"
+    "FeedbackPhaser SIZE 480 470 FEATURES phaser stereo"
+    "L3Reverb SIZE 1266 650 FEATURES reverb stereo"
+    "L4Reverb SIZE 1278 650 FEATURES reverb stereo"
+    "LatticeReverb SIZE 750 570 FEATURES stereo"
+    "LongPhaser SIZE 772 435 FEATURES phaser stereo"
+    "MatrixShifter SIZE 480 530 FEATURES frequency-shifter stereo"
+    "NarrowingDelay SIZE 310 560 FEATURES delay stereo"
+    "OrdinaryPhaser SIZE 772 435 FEATURES phaser stereo"
+    "ParallelComb SIZE 540 420 FEATURES stereo"
+    "ParallelDetune SIZE 902 520 FEATURES chorus stereo"
+    "PitchShiftDelay SIZE 535 550 FEATURES pitch-shifter delay stereo"
+    "SevenDelay SIZE 960 330 FEATURES delay stereo"
+    "UltrasonicRingMod SIZE 470 410 FEATURES stereo")
 set(NAME "")
-foreach(candidate LatticeReverb EnvelopedSine)
+foreach(plugin ${PLUGINS})
+    separate_arguments(plugin)
+    list(POP_FRONT plugin candidate)
     string(TOLOWER "${candidate}" lower)
     if(lower STREQUAL CIRCUIT_FORGE_BUNDLE)
         set(NAME "${candidate}")
+        set(SETTINGS ${plugin})
     endif()
 endforeach()
 if(NOT NAME)
@@ -49,5 +68,5 @@ target_compile_definitions(uhhyou PRIVATE __SSE__=1 __SSE2__=1 __SSE3__=1 __SSSE
 if(EMSCRIPTEN)
     circuit_forge_vst3_editor(uhhyou BUNDLE "${BUNDLE}" RESOURCES "${ROOT}/common/resource/Fonts/Tinos-BoldItalic.ttf")
 else()
-    circuit_forge_vst3_module(uhhyou BUNDLE "${BUNDLE}" ID io.github.ryukau.${CIRCUIT_FORGE_BUNDLE} DESCRIPTION "${DESCRIPTION}" ${${NAME}})
+    circuit_forge_vst3_module(uhhyou BUNDLE "${BUNDLE}" ID io.github.ryukau.${CIRCUIT_FORGE_BUNDLE} DESCRIPTION "${DESCRIPTION}" ${SETTINGS})
 endif()
