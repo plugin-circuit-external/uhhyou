@@ -128,6 +128,7 @@ void DSPCore::reset()
   startup();
 
   for (auto &dly : delay) dly.reset();
+  clearedSamples = 0;
   delayOut.fill(0);
 
   ASSIGN_ALLPASS_PARAMETER(reset);
@@ -174,13 +175,20 @@ void DSPCore::process(
     processMidiNote(i);
 
     const auto cross = interpStereoCross.process();
-    delayOut[0] = delay[0].process(in0[i] + cross * delayOut[1], sampleRate);
-    delayOut[1] = delay[1].process(in1[i] + cross * delayOut[0], sampleRate);
+    if (clearedSamples > 0) {
+      --clearedSamples;
+      delayOut[0] = delay[0].process<true>(in0[i] + cross * delayOut[1], sampleRate);
+      delayOut[1] = delay[1].process<true>(in1[i] + cross * delayOut[0], sampleRate);
+    } else {
+      delayOut[0] = delay[0].process<false>(in0[i] + cross * delayOut[1], sampleRate);
+      delayOut[1] = delay[1].process<false>(in1[i] + cross * delayOut[0], sampleRate);
+    }
 
     // Unstable settings end in NaN, and the reverb would stay silent. Empty it instead.
     constexpr auto limit = 1e4f; // +80 dB.
     if (!(std::fabs(delayOut[0]) <= limit && std::fabs(delayOut[1]) <= limit)) {
       for (auto &dly : delay) dly.clear();
+      clearedSamples = size_t(sampleRate * Scales::time.getMax()) + 2;
       delayOut.fill(0);
     }
 

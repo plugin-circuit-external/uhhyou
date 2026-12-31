@@ -100,6 +100,7 @@ private:
 
   std::array<NestD4<float, nSection1, nSection2, nSection3, nSection4>, 2> delay;
   std::array<float, 2> delayOut{};
+  size_t clearedSamples = 0; // Until the delays are full again after `clear`.
   ExpSmoother<float> interpStereoCross;
   ExpSmoother<float> interpStereoSpread;
   ExpSmoother<float> interpDry;

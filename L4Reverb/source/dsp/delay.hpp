@@ -38,16 +38,17 @@ public:
   {
     w1 = 0;
     std::fill(buf.begin(), buf.end(), Sample(0));
-    filled = size;
   }
 
-  // Same result as `reset`, but without touching the memory, for the audio thread.
+  // Same result as `reset`, but without touching the memory, for the audio thread. Until
+  // `buf` is written once (`size / 2 + 1` samples), use `process<true>`.
   void clear()
   {
     w1 = 0;
     filled = 0;
   }
 
+  template<bool cleared>
   Sample process(Sample input, Sample sampleRate, Sample seconds)
   {
     input = flushDenormal(input);
@@ -82,7 +83,7 @@ public:
     ++rptr;
     if (rptr >= size) rptr -= size;
 
-    if (filled < size) {
+    if constexpr (cleared) {
       filled = std::min(filled + 2, size);
       const auto s0 = at(int(i0));
       return s0 - rFraction * (s0 - at(int(i1)));
@@ -123,11 +124,12 @@ public:
   }
 
   // gain in [0, 1].
+  template<bool cleared>
   Sample process(Sample input, Sample sampleRate, Sample seconds, Sample gain)
   {
     input -= gain * buffer;
     auto output = buffer + gain * input;
-    buffer = delay.process(input, sampleRate, seconds);
+    buffer = delay.template process<cleared>(input, sampleRate, seconds);
     return output;
   }
 };
@@ -161,7 +163,7 @@ public:
     for (auto &ap : allpass) ap.clear();
   }
 
-  Sample process(Sample input, Sample sampleRate)
+  template<bool cleared> Sample process(Sample input, Sample sampleRate)
   {
     for (size_t idx = 0; idx < nest; ++idx) {
       input -= outerFeed[idx].process() * buffer[idx];
@@ -170,7 +172,7 @@ public:
 
     Sample out = in.back();
     for (size_t idx = nest - 1; idx != size_t(-1); --idx) {
-      auto apOut = allpass[idx].process(
+      auto apOut = allpass[idx].template process<cleared>(
         out, sampleRate, seconds[idx].process(), innerFeed[idx].process());
       out = buffer[idx] + outerFeed[idx].getValue() * in[idx];
       buffer[idx] = apOut;
@@ -207,7 +209,7 @@ public:
       for (auto &ap : allpass) ap.clear();                                               \
     }                                                                                    \
                                                                                          \
-    Sample process(Sample input, Sample sampleRate)                                      \
+    template<bool cleared> Sample process(Sample input, Sample sampleRate)               \
     {                                                                                    \
       for (size_t idx = 0; idx < nest; ++idx) {                                          \
         input -= feed[idx].process() * buffer[idx];                                      \
@@ -216,7 +218,7 @@ public:
                                                                                          \
       Sample out = in.back();                                                            \
       for (size_t idx = nest - 1; idx != size_t(-1); --idx) {                            \
-        auto apOut = allpass[idx].process(out, sampleRate);                              \
+        auto apOut = allpass[idx].template process<cleared>(out, sampleRate);            \
         out = buffer[idx] + feed[idx].getValue() * in[idx];                              \
         buffer[idx] = apOut;                                                             \
       }                                                                                  \
