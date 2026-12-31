@@ -4,6 +4,7 @@
 #pragma once
 
 #include "../../../common/dsp/constants.hpp"
+#include "../../../common/dsp/smoother.hpp"
 
 #include <cmath>
 
@@ -42,11 +43,11 @@ public:
 
     Sample v1 = g * yHP;
     yBP = v1 + s1;
-    s1 = yBP + v1;
+    s1 = flushDenormal(yBP + v1);
 
     Sample v2 = g * yBP;
     yLP = v2 + s2;
-    s2 = yLP + v2;
+    s2 = flushDenormal(yLP + v2);
 
     Sample output = input - Sample(2) * twoR * yBP;
     if (std::isfinite(output)) return output;
@@ -116,7 +117,8 @@ public:
 
   Sample process(Sample input)
   {
-    Sample output = b0 * input + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    Sample output = flushDenormal(
+      b0 * input + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2);
 
     x2 = x1;
     x1 = input;

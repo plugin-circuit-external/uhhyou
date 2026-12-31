@@ -4,6 +4,7 @@
 #pragma once
 
 #include "../../../common/dsp/constants.hpp"
+#include "../../../common/dsp/smoother.hpp"
 
 namespace SomeDSP {
 
@@ -26,7 +27,7 @@ public:
   Sample process(Sample x0, Sample cutoff)
   {
     auto xs = x0 - s;
-    s += xs * Sample(2) * cutoff / (Sample(1.0 / pi) + cutoff);
+    s = flushDenormal(s + xs * Sample(2) * cutoff / (Sample(1.0 / pi) + cutoff));
     return out = s - xs;
   }
 };
@@ -62,7 +63,7 @@ public:
     if (rptr1 < 0) rptr1 += size;
 
     // Write to buffer.
-    buf[wptr] = input;
+    buf[wptr] = flushDenormal(input);
     if (++wptr >= size) wptr -= size;
 
     // Read from buffer.

@@ -55,7 +55,7 @@ public:
   {
     auto sigRe = input;
     for (size_t i = 0; i < coRe.size(); ++i) {
-      auto y0 = coRe[i] * (sigRe + y2Re[i]) - x2Re[i];
+      auto y0 = flushDenormal(coRe[i] * (sigRe + y2Re[i]) - x2Re[i]);
       x2Re[i] = x1Re[i];
       x1Re[i] = sigRe;
       y2Re[i] = y1Re[i];
@@ -65,7 +65,7 @@ public:
 
     auto sigIm = input;
     for (size_t i = 0; i < coIm.size(); ++i) {
-      auto y0 = coIm[i] * (sigIm + y2Im[i]) - x2Im[i];
+      auto y0 = flushDenormal(coIm[i] * (sigIm + y2Im[i]) - x2Im[i]);
       x2Im[i] = x1Im[i];
       x1Im[i] = sigIm;
       y2Im[i] = y1Im[i];
@@ -122,8 +122,8 @@ public:
     auto kn = k.process();
     auto v1 = (ic1eq + gn * (v0 - ic2eq)) / (Sample(1) + gn * (gn + kn));
     auto v2 = ic2eq + gn * v1;
-    ic1eq = Sample(2) * v1 - ic1eq;
-    ic2eq = Sample(2) * v2 - ic2eq;
+    ic1eq = flushDenormal(Sample(2) * v1 - ic1eq);
+    ic2eq = flushDenormal(Sample(2) * v2 - ic2eq);
     return v2;
   }
 
@@ -133,8 +133,8 @@ public:
     auto kn = k.process();
     auto v1 = (ic1eq + gn * (v0 - ic2eq)) / (Sample(1) + gn * (gn + kn));
     auto v2 = ic2eq + gn * v1;
-    ic1eq = Sample(2) * v1 - ic1eq;
-    ic2eq = Sample(2) * v2 - ic2eq;
+    ic1eq = flushDenormal(Sample(2) * v1 - ic1eq);
+    ic2eq = flushDenormal(Sample(2) * v2 - ic2eq);
     return v0 - kn * v1 - v2;
   }
 };
@@ -182,7 +182,7 @@ public:
   Sample process(Sample input, Sample pitch, Sample timeInSample)
   {
     // Write to buffer.
-    buf[wptr] = input;
+    buf[wptr] = flushDenormal(input);
     if (++wptr >= buf.size()) wptr -= buf.size();
 
     // Read from buffer.

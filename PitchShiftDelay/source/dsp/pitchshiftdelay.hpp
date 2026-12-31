@@ -26,7 +26,7 @@ public:
   {
     Sample v0 = input;
     for (size_t idx = 0; idx < nCascade; ++idx) {
-      v1[idx] += kp * (v0 - v1[idx]);
+      v1[idx] = flushDenormal(v1[idx] + kp * (v0 - v1[idx]));
       v0 = v1[idx];
     }
     return input - v0;
@@ -89,7 +89,7 @@ public:
     Sample input, Sample feedback, Sample highpassKp, Sample pitch, Sample timeInSample)
   {
     // Write to buffer.
-    buf[wptr] = input + highpass.process(feedback, highpassKp);
+    buf[wptr] = flushDenormal(input + highpass.process(feedback, highpassKp));
     if (++wptr >= buf.size()) wptr -= buf.size();
 
     // Read from buffer.

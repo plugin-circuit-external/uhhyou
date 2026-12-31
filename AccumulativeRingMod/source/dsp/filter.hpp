@@ -30,8 +30,8 @@ public:
   {
     auto v1 = (ic1eq + g * (v0 - ic2eq)) / (Sample(1) + g * (g + k));
     auto v2 = ic2eq + g * v1;
-    ic1eq = Sample(2) * v1 - ic1eq;
-    ic2eq = Sample(2) * v2 - ic2eq;
+    ic1eq = flushDenormal(Sample(2) * v1 - ic1eq);
+    ic2eq = flushDenormal(Sample(2) * v2 - ic2eq);
     return v2;
   }
 
@@ -39,8 +39,8 @@ public:
   {
     auto v1 = (ic1eq + g * (v0 - ic2eq)) / (Sample(1) + g * (g + k));
     auto v2 = ic2eq + g * v1;
-    ic1eq = Sample(2) * v1 - ic1eq;
-    ic2eq = Sample(2) * v2 - ic2eq;
+    ic1eq = flushDenormal(Sample(2) * v1 - ic1eq);
+    ic2eq = flushDenormal(Sample(2) * v2 - ic2eq);
     return v0 - k * v1 - v2;
   }
 };
@@ -71,7 +71,7 @@ public:
   {
     // Gate at 0.0625 ~= -24 dB.
     if (input > Sample(0.0625) && input > value) value = input;
-    return value *= release;
+    return value = flushDenormal(value * release);
   }
 };
 
@@ -85,6 +85,12 @@ private:
   Sample threshold = 0;
 
 public:
+  // `setup` doesn't allocate up to this sampling rate.
+  void reserve(Sample maxSampleRate, Sample holdSeconds)
+  {
+    peakhold.reserve(size_t(maxSampleRate * holdSeconds));
+  }
+
   void setup(Sample sampleRate, Sample holdSeconds)
   {
     auto holdSamples = size_t(sampleRate * holdSeconds);

@@ -60,8 +60,8 @@ public:
     auto v1 = (ic1eq + g * (v0 - ic2eq)) / (Sample(1) + g * (g + k));
     auto v2 = ic2eq + g * v1;
 
-    ic1eq = Sample(2) * v1 - ic1eq;
-    ic2eq = Sample(2) * v2 - ic2eq;
+    ic1eq = flushDenormal(Sample(2) * v1 - ic1eq);
+    ic2eq = flushDenormal(Sample(2) * v2 - ic2eq);
 
     // Mix.
     if constexpr (type == 0) {
@@ -113,6 +113,8 @@ public:
 
   Sample process(Sample sampleRate, Sample input, Sample seconds)
   {
+    input = flushDenormal(input);
+
     // Set delay time.
     Sample timeInSample = std::clamp<Sample>(
       Sample(2) * sampleRate * seconds, Sample(0), Sample(buf.size() - 1));
@@ -261,7 +263,7 @@ public:
   {
     auto sigRe = input;
     for (size_t i = 0; i < coRe.size(); ++i) {
-      auto y0 = coRe[i] * (sigRe + y2Re[i]) - x2Re[i];
+      auto y0 = flushDenormal(coRe[i] * (sigRe + y2Re[i]) - x2Re[i]);
       x2Re[i] = x1Re[i];
       x1Re[i] = sigRe;
       y2Re[i] = y1Re[i];
@@ -271,7 +273,7 @@ public:
 
     auto sigIm = input;
     for (size_t i = 0; i < coIm.size(); ++i) {
-      auto y0 = coIm[i] * (sigIm + y2Im[i]) - x2Im[i];
+      auto y0 = flushDenormal(coIm[i] * (sigIm + y2Im[i]) - x2Im[i]);
       x2Im[i] = x1Im[i];
       x1Im[i] = sigIm;
       y2Im[i] = y1Im[i];

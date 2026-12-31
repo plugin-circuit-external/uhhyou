@@ -4,6 +4,7 @@
 #pragma once
 
 #include "../../../common/dsp/constants.hpp"
+#include "../../../common/dsp/smoother.hpp"
 
 namespace SomeDSP {
 
@@ -25,7 +26,7 @@ public:
   Sample process(Sample x0, Sample cutoff)
   {
     auto xs = x0 - s;
-    s += xs * Sample(2) * cutoff / (Sample(1.0 / pi) + cutoff);
+    s = flushDenormal(s + xs * Sample(2) * cutoff / (Sample(1.0 / pi) + cutoff));
     return out = s - xs;
   }
 };
@@ -37,7 +38,7 @@ template<typename Sample> struct EMAHighpass {
 
   Sample process(Sample input, Sample kp)
   {
-    v1 += kp * (input - v1);
+    v1 = flushDenormal(v1 + kp * (input - v1));
     return input - v1;
   }
 };
@@ -61,8 +62,8 @@ public:
   {
     auto v1 = (ic1eq + g * (v0 - ic2eq)) / (Sample(1) + g * (g + k));
     auto v2 = ic2eq + g * v1;
-    ic1eq = Sample(2) * v1 - ic1eq;
-    ic2eq = Sample(2) * v2 - ic2eq;
+    ic1eq = flushDenormal(Sample(2) * v1 - ic1eq);
+    ic2eq = flushDenormal(Sample(2) * v2 - ic2eq);
     return v2;
   }
 
@@ -70,8 +71,8 @@ public:
   {
     auto v1 = (ic1eq + g * (v0 - ic2eq)) / (Sample(1) + g * (g + k));
     auto v2 = ic2eq + g * v1;
-    ic1eq = Sample(2) * v1 - ic1eq;
-    ic2eq = Sample(2) * v2 - ic2eq;
+    ic1eq = flushDenormal(Sample(2) * v1 - ic1eq);
+    ic2eq = flushDenormal(Sample(2) * v2 - ic2eq);
     return v0 - k * v1 - v2;
   }
 };
@@ -107,7 +108,7 @@ public:
     if (rptr1 < 0) rptr1 += size;
 
     // Write to buffer.
-    buf[wptr] = input;
+    buf[wptr] = flushDenormal(input);
     if (++wptr >= size) wptr -= size;
 
     // Read from buffer.

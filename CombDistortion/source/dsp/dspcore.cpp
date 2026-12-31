@@ -207,7 +207,7 @@ void DSPCore::noteOn(NoteInfo &info)
   notePitchToDelayTime.push(pitchToTime);
   notePitchToDelayTimeRelease.reset(pitchToTime);
 
-  noteStack.push_back(info);
+  if (noteStack.size() < noteStack.capacity()) noteStack.push_back(info);
 }
 
 void DSPCore::noteOff(int_fast32_t noteId)

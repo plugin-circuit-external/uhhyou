@@ -13,7 +13,6 @@
 #include <numbers>
 #include <numeric>
 #include <random>
-#include <set>
 
 namespace SomeDSP {
 
@@ -68,7 +67,7 @@ public:
     if (rptr1 < 0) rptr1 += bufSize; // Unsigned negative overflow case.
 
     // Write to buffer.
-    buf[wptr] = input;
+    buf[wptr] = flushDenormal(input);
     if (++wptr >= bufSize) wptr = 0;
 
     // Read from buffer.
@@ -649,16 +648,15 @@ public:
     size_t dimension = *found;
     size_t modulo = dimension - 1;
 
-    std::set<size_t> quadraticResidue;
-    for (size_t i = 1; i < modulo; ++i) quadraticResidue.emplace((i * i) % modulo);
-    quadraticResidue.erase(0); // Just in case.
+    // This may run on the audio thread, so there's no container that allocates.
+    std::array<bool, dim> isQuadraticResidue{};
+    for (size_t i = 1; i < modulo; ++i) isQuadraticResidue[(i * i) % modulo] = true;
 
     Sample value = Sample(1) / std::sqrt(Sample(modulo));
-    std::vector<Sample> symbol; // Legendre symbol of quadratic residue.
-    symbol.reserve(modulo);
-    symbol.push_back(0);
+    std::array<Sample, dim> symbol{}; // Legendre symbol of quadratic residue.
+    const auto symbolEnd = symbol.begin() + modulo;
     for (size_t i = 1; i < modulo; ++i) {
-      symbol.push_back(quadraticResidue.count(i) ? value : -value);
+      symbol[i] = isQuadraticResidue[i] ? value : -value;
     }
 
     mat.fill({});
@@ -668,8 +666,8 @@ public:
       mat[i][0] = value;
     }
     for (size_t row = 1; row < dimension; ++row) {
-      std::copy(symbol.begin(), symbol.end(), mat[row].begin() + 1);
-      std::rotate(symbol.rbegin(), symbol.rbegin() + 1, symbol.rend());
+      std::copy(symbol.begin(), symbolEnd, mat[row].begin() + 1);
+      std::rotate(symbol.begin(), symbolEnd - 1, symbolEnd);
     }
   }
 
@@ -799,15 +797,15 @@ public:
       Sample lpKp = lowpassKp[idx];
       Sample lp1 = lp_v1[idx];
       Sample lp2 = lp_v2[idx];
-      lp1 += lpKp * (delayed - lp1);
-      lp2 += lpKp * (lp1 - lp2);
+      lp1 = flushDenormal(lp1 + lpKp * (delayed - lp1));
+      lp2 = flushDenormal(lp2 + lpKp * (lp1 - lp2));
       lp_v1[idx] = lp1;
       lp_v2[idx] = lp2;
       Sample lowpassed = lp2;
 
       Sample hpKp = highpassKp[idx];
       Sample hp1 = hp_v1[idx];
-      hp1 += hpKp * (lowpassed - hp1);
+      hp1 = flushDenormal(hp1 + hpKp * (lowpassed - hp1));
       hp_v1[idx] = hp1;
       Sample outSample = lowpassed - hp1;
 

@@ -55,7 +55,7 @@ public:
     note.id = noteId;
     note.pitch = pitch + tuning;
     note.velocity = velocity;
-    midiNotes.push_back(note);
+    if (midiNotes.size() < midiNotes.capacity()) midiNotes.push_back(note);
   }
 
   void processMidiNote(size_t frame)

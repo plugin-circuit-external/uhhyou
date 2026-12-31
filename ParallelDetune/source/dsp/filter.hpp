@@ -28,8 +28,8 @@ public:
     for (size_t n = 0; n < length; ++n) {
       auto v1 = (ic1eq[n] + g[n] * (v0[n] - ic2eq[n])) / (Sample(1) + g[n] * (g[n] + k));
       auto v2 = ic2eq[n] + g[n] * v1;
-      ic1eq[n] = Sample(2) * v1 - ic1eq[n];
-      ic2eq[n] = Sample(2) * v2 - ic2eq[n];
+      ic1eq[n] = flushDenormal(Sample(2) * v1 - ic1eq[n]);
+      ic2eq[n] = flushDenormal(Sample(2) * v2 - ic2eq[n]);
       v0[n] = v2;
     }
   }
@@ -39,8 +39,8 @@ public:
     for (size_t n = 0; n < length; ++n) {
       auto v1 = (ic1eq[n] + g[n] * (v0[n] - ic2eq[n])) / (Sample(1) + g[n] * (g[n] + k));
       auto v2 = ic2eq[n] + g[n] * v1;
-      ic1eq[n] = Sample(2) * v1 - ic1eq[n];
-      ic2eq[n] = Sample(2) * v2 - ic2eq[n];
+      ic1eq[n] = flushDenormal(Sample(2) * v1 - ic1eq[n]);
+      ic2eq[n] = flushDenormal(Sample(2) * v2 - ic2eq[n]);
       v0[n] -= k * v1 + v2;
     }
   }
@@ -103,7 +103,7 @@ public:
       auto &phi = phase[idx];
 
       // Write to buffer.
-      buf[wptr[idx]] = input[idx];
+      buf[wptr[idx]] = flushDenormal(input[idx]);
       if (++wptr[idx] >= buf.size()) wptr[idx] -= buf.size();
 
       // Read from buffer.

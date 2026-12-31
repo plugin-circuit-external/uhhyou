@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "../../../common/dsp/smoother.hpp"
+
 #include <algorithm>
 #include <vector>
 
@@ -85,7 +87,7 @@ public:
 
   Sample process(Sample input)
   {
-    wInterp.push(input);
+    wInterp.push(SomeDSP::flushDenormal(input));
 
     for (size_t i = 1; i <= overSample; ++i) {
       Sample wFraction = (overSample - (Sample)i) / overSample;

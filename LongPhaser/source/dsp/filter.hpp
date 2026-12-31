@@ -45,7 +45,7 @@ public:
     if (rptr1 < 0) rptr1 += size;
 
     // Write to buffer.
-    buf[wptr] = input;
+    buf[wptr] = flushDenormal(input);
     if (++wptr >= size) wptr -= size;
 
     // Read from buffer.

@@ -309,7 +309,7 @@ void DSPCore::noteOn(NoteInfo &info)
   notePitchToAllpassCutoff.push(pitchToCutoff);
   notePitchToAllpassCutoffRelease.reset(pitchToCutoff);
 
-  noteStack.push_back(info);
+  if (noteStack.size() < noteStack.capacity()) noteStack.push_back(info);
 }
 
 void DSPCore::noteOff(int_fast32_t noteId)

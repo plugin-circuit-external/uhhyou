@@ -43,6 +43,7 @@ private:
 
   static constexpr size_t upFold = 16;
   static constexpr std::array<size_t, 3> fold{1, 2, upFold};
+  static constexpr double gateHoldSecond = 0.001;
 
   double sampleRate = 44100;
   double upRate = upFold * 44100;

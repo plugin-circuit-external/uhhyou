@@ -23,7 +23,7 @@ public:
   {
     Sample v0 = input;
     for (size_t idx = 0; idx < nCascade; ++idx) {
-      v1[idx] += kp * (v0 - v1[idx]);
+      v1[idx] = flushDenormal(v1[idx] + kp * (v0 - v1[idx]));
       v0 = v1[idx];
     }
     return input - v0;
@@ -81,7 +81,7 @@ public:
   Sample process(Sample input, Sample rate, Sample kp)
   {
     if (++wptr >= buf.size()) wptr -= buf.size();
-    buf[wptr] = input;
+    buf[wptr] = flushDenormal(input);
 
     time.process(rate, kp);
 

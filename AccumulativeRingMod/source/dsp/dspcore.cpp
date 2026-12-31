@@ -47,6 +47,9 @@ void DSPCore::setup(double sampleRate)
 {
   this->sampleRate = double(sampleRate);
 
+  // `oversampling` can change while playing.
+  for (auto &x : inputGate) x.reserve(sampleRate * upFold, gateHoldSecond);
+
   reset();
   startup();
 }
@@ -109,7 +112,7 @@ void DSPCore::updateUpRate()
 
   SmootherCommon<double>::setSampleRate(upRate);
 
-  for (auto &x : inputGate) x.setup(upRate, double(0.001));
+  for (auto &x : inputGate) x.setup(upRate, gateHoldSecond);
 }
 
 void DSPCore::reset()

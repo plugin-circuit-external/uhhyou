@@ -23,6 +23,12 @@ public:
     float velocity;
   };
 
+  DSPCore()
+  {
+    midiNotes.reserve(1024);
+    noteStack.reserve(1024);
+  }
+
   GlobalParameter param;
   bool isPlaying = false;
   float tempo = 120.0f;
@@ -54,7 +60,7 @@ public:
     note.id = noteId;
     note.pitch = pitch + tuning;
     note.velocity = velocity;
-    midiNotes.push_back(note);
+    if (midiNotes.size() < midiNotes.capacity()) midiNotes.push_back(note);
   }
 
   void processMidiNote(size_t frame)

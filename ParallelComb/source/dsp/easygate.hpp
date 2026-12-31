@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "../../../common/dsp/smoother.hpp"
+
 #include "../../../common/dsp/basiclimiter.hpp"
 
 #include <algorithm>
@@ -25,8 +27,8 @@ public:
   Sample process(Sample input, Sample kp)
   {
     auto &&v0 = input;
-    v1 += kp * (v0 - v1);
-    v2 += kp * (v1 - v2);
+    v1 = flushDenormal(v1 + kp * (v0 - v1));
+    v2 = flushDenormal(v2 + kp * (v1 - v2));
     return v2;
   }
 };
