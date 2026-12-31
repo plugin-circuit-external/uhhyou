@@ -17,6 +17,6 @@ jobs:
   wclap:
     uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
     with:
-      name: latticereverb envelopedsine accumulativeringmod combdistortion feedbackphaser l3reverb l4reverb
+      name: latticereverb envelopedsine accumulativeringmod combdistortion feedbackphaser fdn64reverb l3reverb l4reverb longphaser matrixshifter narrowingdelay ordinaryphaser parallelcomb paralleldetune pitchshiftdelay sevendelay ultrasonicringmod
       submodules: lib/vcl
       release: ${{ inputs.release == true }}
