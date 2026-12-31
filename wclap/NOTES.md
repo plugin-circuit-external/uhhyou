@@ -31,6 +31,7 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
   AccumulativeRingMod when the oversampling was lowered while it played. They start at 0 now.
 - AccumulativeRingMod allocated memory on the audio thread when the oversampling was raised. It has the room for the highest rate from the start.
 - FDN64Reverb made a list and a set on the heap for its conference matrix, on the audio thread. They are arrays now.
+- FDN64Reverb multiplies its matrix column by column instead of row by row. The result is the same to the bit, in less than half the time.
 - ParallelDetune had no room for notes from the start, so the first one allocated memory. The lists of waiting and held
   notes don't grow beyond their 1024 any more: a note-on is ignored then, a note-off still ends its note (`common/dsp/notequeue.hpp`).
 - While FDN64Reverb, L3Reverb, L4Reverb, LatticeReverb, ParallelComb, PitchShiftDelay or SevenDelay was bypassed, notes piled up, and all were

@@ -262,6 +262,7 @@ private:
   static constexpr Sample twopi = 2 * pi;
 
   alignas(64) std::array<std::array<Sample, length>, length> matrix{};
+  alignas(64) std::array<std::array<Sample, length>, length> transposed{};
   alignas(64) std::array<std::array<Sample, length>, 2> buf{};
 
   alignas(64) std::array<Sample, length> lp_v1{};
@@ -708,6 +709,10 @@ public:
     } else { // matrixType == FeedbackMatrixType::orthogonal, or default.
       randomOrthogonal(seed, matrix);
     }
+
+    for (size_t i = 0; i < length; ++i) {
+      for (size_t j = 0; j < length; ++j) transposed[j][i] = matrix[i][j];
+    }
   }
 
   void setup(Sample sampleRate, Sample maxTime)
@@ -770,14 +775,17 @@ public:
     auto &front = buf[bufIndex];
     const auto &back = buf[bufIndex ^ 1];
 
-    Sample totalSum = 0;
-    for (size_t i = 0; i < length; ++i) {
-      Sample rowSum = 0;
-      const auto &row = matrix[i];
-      for (size_t j = 0; j < length; ++j) rowSum += row[j] * back[j];
-      front[i] = rowSum;
-      totalSum += rowSum;
+    // Column by column: the additions of each row stay in order, so the result is the same as
+    // row by row, but a compiler can vectorize it without `-ffast-math`.
+    front.fill(0);
+    for (size_t j = 0; j < length; ++j) {
+      const auto &column = transposed[j];
+      const Sample gain = back[j];
+      for (size_t i = 0; i < length; ++i) front[i] += column[i] * gain;
     }
+
+    Sample totalSum = 0;
+    for (size_t i = 0; i < length; ++i) totalSum += front[i];
     return totalSum;
   }
 
