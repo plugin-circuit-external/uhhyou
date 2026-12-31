@@ -17,6 +17,9 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 - EnvelopedSine made two lists on the heap when a note started. They are allocated once now.
 - EnvelopedSine kept its place in the buffer that fades out stolen voices when the sample rate changed. At a lower rate, it could lie past the
   buffer's end. It starts at 0 now.
+- The smoother of EnvelopedSine's phaser frequency started at 1, a turn of the LFO in about 6 samples, and took up to 0.5 s to come down. With high
+  smoothness and a note right after loading, the all-pass filters could overflow and the plugin stayed silent. It starts at the parameter's
+  value now. The LFO's position is therefore another one than in the original.
 
 The vector library is compiled for SSE4.1, which Emscripten's headers translate to WebAssembly's 128 bit SIMD.
 

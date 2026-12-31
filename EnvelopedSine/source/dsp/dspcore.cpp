@@ -212,6 +212,12 @@ void DSPCORE_NAME::setup(double sampleRate)
 
   interpPhaserPhase.setRange(float(twopi));
 
+  // A smoother starts at 1, which is a turn of the LFO in about 6 samples. The all-pass
+  // filters can't follow that and may overflow.
+  interpPhaserFrequency.reset(
+    param.value[ParameterID::phaserFrequency]->getFloat() * float(twopi)
+    / this->sampleRate);
+
   for (auto &note : notes) note.setup(this->sampleRate);
 
   // 2 msec + 1 sample transition time.
