@@ -90,16 +90,16 @@ public:
   Sample process(Sample input)
   {
     auto &&v0 = input;
-    v1 += kp * (v0 - v1);
-    v2 += kp * (v1 - v2);
+    v1 = flushDenormal(v1 + kp * (v0 - v1));
+    v2 = flushDenormal(v2 + kp * (v1 - v2));
     return v2;
   }
 
   Sample processKp(Sample input, Sample kp)
   {
     auto &&v0 = input;
-    v1 += kp * (v0 - v1);
-    v2 += kp * (v1 - v2);
+    v1 = flushDenormal(v1 + kp * (v0 - v1));
+    v2 = flushDenormal(v2 + kp * (v1 - v2));
     return v2;
   }
 };
@@ -169,7 +169,10 @@ public:
   }
 
   void push(Sample newTarget) { target = newTarget; }
-  Sample process(Sample kp) { return value += kp * (target - value); }
+  Sample process(Sample kp)
+  {
+    return value = flushDenormal(value + kp * (target - value));
+  }
 };
 
 template<typename Sample, size_t length> class ParallelExpSmoother {
@@ -193,7 +196,8 @@ public:
   void process()
   {
     for (size_t i = 0; i < length; ++i) {
-      value[i] += SmootherCommon<Sample>::kp * (target[i] - value[i]);
+      value[i] = flushDenormal(
+        value[i] + SmootherCommon<Sample>::kp * (target[i] - value[i]));
     }
   }
 };

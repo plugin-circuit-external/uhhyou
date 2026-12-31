@@ -21,6 +21,8 @@ private:
 public:
   IntDelay(size_t size = 64) : buf(size) {}
 
+  void reserve(size_t size) { buf.reserve(size + 1); }
+
   void resize(size_t size)
   {
     buf.resize(size + 1);
@@ -55,7 +57,14 @@ template<typename T> struct RingQueue {
 
   RingQueue(size_t size = 64) : buf(size) {}
 
-  void resize(size_t size) { buf.resize(size); }
+  void reserve(size_t size) { buf.reserve(size); }
+
+  void resize(size_t size)
+  {
+    buf.resize(size);
+    wptr = 0; // They may be past the end of a buffer that got smaller.
+    rptr = 0;
+  }
 
   void reset(T value = 0)
   {
@@ -120,6 +129,12 @@ template<typename Sample> struct PeakHold {
   {
     resize(size);
     setFrames(1);
+  }
+
+  void reserve(size_t size)
+  {
+    delay.reserve(size);
+    queue.reserve(size);
   }
 
   void resize(size_t size)

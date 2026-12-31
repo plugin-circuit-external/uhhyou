@@ -4,6 +4,7 @@
 #pragma once
 
 #include "multiratecoefficient.hpp"
+#include "smoother.hpp"
 
 #include <algorithm>
 
@@ -40,6 +41,7 @@ public:
         + Sos::co[i][2] * x2[i]  //
         - Sos::co[i][3] * y1[i]  //
         - Sos::co[i][4] * y2[i]; //
+      y0[i] = flushDenormal(y0[i]);
     }
 
     x2 = x1;
@@ -65,7 +67,7 @@ public:
 
   Sample process(Sample x0, Sample a)
   {
-    y1 = a * (x0 - y1) + x1;
+    y1 = flushDenormal(a * (x0 - y1) + x1);
     x1 = x0;
     return y1;
   }
