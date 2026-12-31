@@ -21,6 +21,7 @@ public:
   int wptr = 0;
   int rptr = 0;
   int size = 0;
+  int filled = 0; // Samples in `buf` since the last `clear`. The others count as 0.
   std::vector<Sample> buf;
 
   void setup(Sample sampleRate, Sample maxTime)
@@ -37,11 +38,19 @@ public:
   {
     w1 = 0;
     std::fill(buf.begin(), buf.end(), Sample(0));
+    filled = size;
+  }
+
+  // Same result as `reset`, but without touching the memory, for the audio thread.
+  void clear()
+  {
+    w1 = 0;
+    filled = 0;
   }
 
   Sample process(Sample input, Sample sampleRate, Sample seconds)
   {
-    input = flushRunaway(input);
+    input = flushDenormal(input);
 
     // Set delay time.
     Sample timeInSample
@@ -73,7 +82,20 @@ public:
     ++rptr;
     if (rptr >= size) rptr -= size;
 
+    if (filled < size) {
+      filled = std::min(filled + 2, size);
+      const auto s0 = at(int(i0));
+      return s0 - rFraction * (s0 - at(int(i1)));
+    }
     return buf[i0] - rFraction * (buf[i0] - buf[i1]);
+  }
+
+private:
+  Sample at(int index) const
+  {
+    int age = wptr - 1 - index;
+    if (age < 0) age += size;
+    return age < filled ? buf[index] : Sample(0);
   }
 };
 
@@ -92,6 +114,12 @@ public:
   {
     buffer = 0;
     delay.reset();
+  }
+
+  void clear()
+  {
+    buffer = 0;
+    delay.clear();
   }
 
   // gain in [0, 1].
@@ -126,6 +154,13 @@ public:
     for (auto &ap : allpass) ap.reset();
   }
 
+  void clear()
+  {
+    in.fill(0);
+    buffer.fill(0);
+    for (auto &ap : allpass) ap.clear();
+  }
+
   Sample process(Sample input, Sample sampleRate)
   {
     for (size_t idx = 0; idx < nest; ++idx) {
@@ -138,7 +173,7 @@ public:
       auto apOut = allpass[idx].process(
         out, sampleRate, seconds[idx].process(), innerFeed[idx].process());
       out = buffer[idx] + outerFeed[idx].getValue() * in[idx];
-      buffer[idx] = flushRunaway(apOut);
+      buffer[idx] = apOut;
     }
 
     return out;
@@ -164,6 +199,13 @@ public:
     for (auto &ap : allpass) ap.reset();
   }
 
+  void clear()
+  {
+    in.fill(0);
+    buffer.fill(0);
+    for (auto &ap : allpass) ap.clear();
+  }
+
   Sample process(Sample input, Sample sampleRate)
   {
     for (size_t idx = 0; idx < nest; ++idx) {
@@ -175,7 +217,7 @@ public:
     for (size_t idx = nest - 1; idx != size_t(-1); --idx) {
       auto apOut = allpass[idx].process(out, sampleRate);
       out = buffer[idx] + feed[idx].getValue() * in[idx];
-      buffer[idx] = flushRunaway(apOut);
+      buffer[idx] = apOut;
     }
 
     return out;
@@ -201,6 +243,13 @@ public:
     for (auto &ap : allpass) ap.reset();
   }
 
+  void clear()
+  {
+    in.fill(0);
+    buffer.fill(0);
+    for (auto &ap : allpass) ap.clear();
+  }
+
   Sample process(Sample input, Sample sampleRate)
   {
     for (size_t idx = 0; idx < nest; ++idx) {
@@ -212,7 +261,7 @@ public:
     for (size_t idx = nest - 1; idx != size_t(-1); --idx) {
       auto apOut = allpass[idx].process(out, sampleRate);
       out = buffer[idx] + feed[idx].getValue() * in[idx];
-      buffer[idx] = flushRunaway(apOut);
+      buffer[idx] = apOut;
     }
 
     return out;
@@ -244,6 +293,13 @@ public:
     for (auto &ap : allpass) ap.reset();
   }
 
+  void clear()
+  {
+    in.fill(0);
+    buffer.fill(0);
+    for (auto &ap : allpass) ap.clear();
+  }
+
   Sample process(Sample input, Sample sampleRate)
   {
     for (size_t idx = 0; idx < nest; ++idx) {
@@ -255,7 +311,7 @@ public:
     for (size_t idx = nest - 1; idx != size_t(-1); --idx) {
       auto apOut = allpass[idx].process(out, sampleRate);
       out = buffer[idx] + feed[idx].getValue() * in[idx];
-      buffer[idx] = flushRunaway(apOut);
+      buffer[idx] = apOut;
     }
 
     return out;

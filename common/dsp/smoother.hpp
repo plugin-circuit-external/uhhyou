@@ -21,17 +21,6 @@ template<typename Sample> inline Sample flushDenormal(Sample value)
   return std::fabs(value) < std::numeric_limits<Sample>::min() ? Sample(0) : value;
 }
 
-/**
-Like `flushDenormal`, and also turns values above 1e6 (+120 dB), infinity and NaN into 0. It's
-for feedback loops that can be set unstable: they would stay at NaN, whatever the settings.
-*/
-template<typename Sample> inline Sample flushRunaway(Sample value)
-{
-  const auto level = std::fabs(value);
-  return level >= std::numeric_limits<Sample>::min() && level <= Sample(1e6) ? value
-                                                                              : Sample(0);
-}
-
 // Exponential moving average filter.
 template<typename Sample> class EMAFilter {
 public:

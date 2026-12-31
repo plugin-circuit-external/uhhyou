@@ -30,7 +30,7 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 - The queue in `common/dsp/basiclimiter.hpp` kept its places when it was resized. They could lie past the end of a smaller buffer, as in
   AccumulativeRingMod when the oversampling was lowered while it played: that could crash the original or never end. They start at 0 now.
 - L3Reverb and L4Reverb could reach infinity and NaN within a fraction of a second with strong feed settings, and then stayed silent until they
-  were loaded again, also after "Panic!". Values above 1e6 (+120 dB) in their feedback paths become 0 now, so they recover.
+  were loaded again, also after "Panic!". They are emptied now when a level in their feedback exceeds 1e4 (+80 dB), and start from silence.
 - AccumulativeRingMod allocated memory on the audio thread when the oversampling was raised. It has the room for the highest rate from the start.
 - FDN64Reverb made a list and a set on the heap for its conference matrix, on the audio thread. They are arrays now.
 - FDN64Reverb multiplies its matrix column by column instead of row by row. The result is the same to the bit, in less than half the time.
