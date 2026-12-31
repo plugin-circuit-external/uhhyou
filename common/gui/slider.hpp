@@ -18,7 +18,7 @@ public:
     CBitmap *handle,
     CBitmap *background,
     const CPoint &offset = CPoint(0, 0),
-    const int32_t style = kLeft | kHorizontal)
+    const Styles style = {{kLeft, kHorizontal}})
     : CSlider(size, listener, tag, iMinPos, iMaxPos, handle, background, offset, style)
   {
     setFrameColor(frameColor);

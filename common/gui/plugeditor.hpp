@@ -692,7 +692,7 @@ public:
       CRect(left, top, right, bottom), this, tag, top, bottom, nullptr, nullptr);
 
     slider->setSliderMode(CSliderMode::FreeClick);
-    slider->setStyle(CSlider::kBottom | CSlider::kVertical);
+    slider->setStyle({{CSlider::kBottom, CSlider::kVertical}});
     slider->setDrawStyle(
       CSlider::kDrawBack | CSlider::kDrawFrame | CSlider::kDrawValue
       | (drawFromCenter ? CSlider::kDrawValueFromCenter | CSlider::kDrawInverted : 0));

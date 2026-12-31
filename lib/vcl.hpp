@@ -23,6 +23,14 @@
   #define _mm_getcsr() 1
   #define __X86INTRIN_H
   #define INSTRSET 6 // Use SSE4.2 for VCL. sse2neon doesn't support AVX or later.
+#elif defined(__wasm__)
+  // Emscripten's headers provide up to SSE4.1. There's no control register and no cpuid.
+  #define _mm_setcsr(value)
+  #define __asm(...)
 #endif
 
 #include "vcl/vectorclass.h"
+
+#if defined(__wasm__)
+  #undef __asm
+#endif
